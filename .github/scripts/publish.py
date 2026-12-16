@@ -9,7 +9,7 @@
 HEAD.txt is the output of `curl -sSIL` on the official file (redirects included); DEPLOYED.json is the
 manifest.json published now ({} if there is none). Standard library only.
 """
-import datetime, gzip, hashlib, json, os, re, struct, sys
+import datetime, gzip, hashlib, json, os, struct, sys
 
 BASE = 'https://rudymap.tw/v1'
 
@@ -57,11 +57,11 @@ def decide(head_path, deployed_path, force):
     except (OSError, ValueError):
         d = {}
     s = d.get('source') or {}
-    same = bool(d.get('sha256')) and s.get('etag') == h['etag'] and s.get('bytes') == h['bytes'] \
-        and s.get('last_modified') == h['last_modified']
-    tag = re.sub(r'[^0-9A-Za-z]+', '', h['etag'] or h['last_modified'])[:64]
-    print('official:', json.dumps(h), '| published:', json.dumps(s) if s else 'none', '| same:', same)
-    output(deploy=str(force or not same).lower(), same=str(same).lower(), key='rudymap-%s-%d' % (tag, h['bytes']),
+    # rudymap.tw sends the file from several mirrors, and each gives the same file its own ETag and date (2026-12-17:
+    # "80944a…-64" at 19:17 and "6b22cff9-13b71bd3" at 17:52 for one version), so a version is told by its size.
+    same = bool(d.get('sha256')) and s.get('bytes') == h['bytes']
+    print('official:', json.dumps(h), '| published:', json.dumps(s) if s else 'none', '| same size:', same)
+    output(deploy=str(force or not same).lower(), same=str(same).lower(), key='rudymap-%d' % h['bytes'],
            etag=h['etag'], last_modified=h['last_modified'], bytes=h['bytes'], sha256=d.get('sha256', '') if same else '')
 
 

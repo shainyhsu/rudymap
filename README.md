@@ -13,7 +13,7 @@ Other apps and sites: please download Rudy Map from https://rudymap.tw, as its t
 `.github/workflows/publish.yml` runs every Wednesday at 02:41 Taiwan time, on a push to main that changes the page, the licence or the workflow, and by hand (Actions → Publish the Rudy Map file → Run workflow).
 
 1. HEAD on https://rudymap.tw/v1/MOI_OSM_Taiwan_TOPO_Rudy.pmtiles, with this tool named in the User-Agent, as the Rudy Map terms for apps ask.
-2. If the ETag, size and date match those in the published manifest.json, a weekly run stops here.
+2. If the size matches the published manifest.json, a weekly run stops here. rudymap.tw sends the file from several mirrors, and each gives the same file its own ETag and date, so the size is what tells a new version (a new version of the same size would be missed until the size changes).
 3. A new version is fetched with one GET from rudymap.tw and kept in the Actions cache before anything else, so a failed deploy does not fetch it again. A republish of the same version takes the file from the cache, or from the published copy once the cache has expired (checked against its SHA-256).
 4. The file is checked (PMTiles v3, every section inside the file, size as HEAD said), manifest.json is written (version, size, SHA-256, zoom levels, bounds, the official headers) and the site is deployed to GitHub Pages.
 
@@ -23,7 +23,7 @@ The .pmtiles file is never committed to the repository; it lives only in the Pag
 
 Newest first. Times are Taiwan time (UTC+8). Also kept in [CHANGELOG.md](CHANGELOG.md).
 
-- V1 | 2026-12-17 06:33 | First version: weekly copy of the official Rudy Map file with manifest.json, a short page and the map licence.
+- V1 | 2026-12-17 07:15 | First version: weekly copy of the official Rudy Map file with manifest.json, a short page and the map licence; a new version is told by its size, as the official mirrors give the same file different ETags.
 
 ## Licence
 
