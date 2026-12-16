@@ -23,7 +23,7 @@ The .pmtiles file is never committed to the repository; it lives only in the Pag
 
 Newest first. Times are Taiwan time (UTC+8). Also kept in [CHANGELOG.md](CHANGELOG.md).
 
-- V1 | 2026-12-17 06:50 | First version: weekly copy of the official Rudy Map file with manifest.json, a short page and the map licence.
+- V1 | 2026-12-17 06:33 | First version: weekly copy of the official Rudy Map file with manifest.json, a short page and the map licence.
 
 ## Licence
 
