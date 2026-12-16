@@ -1,0 +1,70 @@
+Licence of MOI_OSM_Taiwan_TOPO_Rudy.pmtiles
+===========================================
+
+MOI_OSM_Taiwan_TOPO_Rudy.pmtiles, published from this repository at
+https://shainyhsu.github.io/rudymap/, is an unmodified copy of the file of the same name downloaded
+from https://rudymap.tw (Rudy Map, 魯地圖). The workflow, script and page of this repository are not
+covered by this licence (see LICENSE).
+
+Copyright (c) 2016-2026 Rudy Chung
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+    * Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+
+    * Redistributions in binary form must reproduce this copyright notice
+    (or the HTTP link to this notice), this list of conditions and the
+    following disclaimer in the documentation and/or other materials provided
+    with the distribution.
+
+    * Redistributions with modification must use a different map name which
+    could be easily and clearly to be distinguished with this map.
+
+    * Neither the name of Rudy Chung nor the names of its contributors may be
+    used to endorse or promote products derived from this software without
+    specific prior written permission.
+
+THIS MAP IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL RUDY BE LIABLE FOR ANY
+DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+MAP, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Sources the Rudy Map credits for this data (from its licence page):
+
+* OpenStreetMap
+  © OpenStreetMap contributors
+  This work contains information from “OpenStreetMap” https://wiki.openstreetmap.org/wiki/Downloading_data, made available under the Open Database License (ODbL).
+  License: http://www.openstreetmap.org/copyright
+
+* MOI National Police Agency Air-Raid Shelter Map
+  This work contains information from the "MOI National Police Agency Air-Raid Shelter Zone" https://www.npa.gov.tw/
+  License: Copyright reserved by the MOI National Police Agency Civil Defense Command and Control Center
+
+* Taiwan Forestry Research Institute (TFRI) Giant Trees Map
+  This work contains Taiwan giant tree location data from the Taiwan Forestry Research Institute (TFRI), Ministry of Agriculture.
+  Link: https://www.tfri.gov.tw/
+
+* MOI Department of Land Administration 20-Meter Grid DTM Data
+  This work's contour line and elevation information is derived from the MOI Department of Land Administration Taiwan-wide 20-meter grid digital terrain model (DTM) data (earlier versions built upon Rex's OSM PBF conversion and Chengtao Lin's refinements).
+  MOI Link: https://tgos.nat.gov.tw
+  Government Open Data License: https://data.gov.tw/license
+  Rex's OSM PBF Link: http://blog.nutsfactory.net/2016/09/14/taiwan-moi-20m-dtm
+  Chengtao Lin Refined Link: http://nbviewer.jupyter.org/gist/mutolisp/71cd2e39bdb5b0952dbf464d5b92d884
+  Coverage includes: Taiwan main island, Lanyu, Ludao, Liuqiu, Guishan, Penghu, Kinmen
+
+* JAXA ALOS World 3D - 30m (AW3D30) Version 4.1
+  Contour lines and HGT DEM for part of this coverage area are derived from JAXA AW3D30 v4.1.
+  Files used: N20E116, N24E118, N24E119, N25E119, N25E122, N26E119, N26E120.
+  Coverage includes: Matsu, Wuqiu, and the Beifang Sanhsing (Three Northern Islands)
+  Link: http://www.eorc.jaxa.jp/ALOS/en/aw3d30/index.htm
+
+Rudy Map terms for apps: https://github.com/alpha-rudy/taiwan-topo#readme

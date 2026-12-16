@@ -1,0 +1,143 @@
+# Publishes an unmodified copy of the Rudy Map (魯地圖) vector file on GitHub Pages for 步程試算
+# (shainyhsu/class-hiking-calculator), whose "下載離線地圖" reads only the tiles around a route from it.
+# Follows the Rudy Map terms for apps: the file comes only from https://rudymap.tw, the User-Agent names the
+# tool, HEAD checks for a new version and each version is fetched with one GET. The file is kept in the Actions
+# cache before the deploy, so a failed deploy or a republish of the same version does not fetch it again; if the
+# cache has expired, a republish takes the published copy (checked against its SHA-256).
+name: Publish the Rudy Map file
+
+on:
+  schedule:
+    - cron: '41 18 * * 2'   # Wednesdays 02:41 Taiwan time
+  push:
+    branches:
+      - main
+    paths:
+      - index.html
+      - LICENSE.txt
+      - .github/workflows/publish.yml
+      - .github/scripts/publish.py
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Publish even if the official file has not changed
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  UA: class-hiking-calculator/1.0 (+https://github.com/shainyhsu/class-hiking-calculator)
+  BASE: https://rudymap.tw/v1
+  FILE: MOI_OSM_Taiwan_TOPO_Rudy.pmtiles
+  SITE: https://shainyhsu.github.io/rudymap
+
+jobs:
+  check:
+    name: Check for a new version (HEAD)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      deploy: ${{ steps.decide.outputs.deploy }}
+      same: ${{ steps.decide.outputs.same }}
+      key: ${{ steps.decide.outputs.key }}
+      etag: ${{ steps.decide.outputs.etag }}
+      last_modified: ${{ steps.decide.outputs.last_modified }}
+      bytes: ${{ steps.decide.outputs.bytes }}
+      sha256: ${{ steps.decide.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: HEAD the official file and read the published manifest
+        id: decide
+        env:
+          FORCE: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.force) }}
+        run: |
+          set -euo pipefail
+          curl -sSIL --max-time 60 -A "$UA" "$BASE/$FILE" | tr -d '\r' > "$RUNNER_TEMP/head.txt"
+          grep -i -E '^(HTTP/|location:|content-length:|last-modified:|etag:)' "$RUNNER_TEMP/head.txt" || true
+          curl -fsSL --max-time 60 -o "$RUNNER_TEMP/published.json" "$SITE/manifest.json" || echo '{}' > "$RUNNER_TEMP/published.json"
+          python3 .github/scripts/publish.py decide "$RUNNER_TEMP/head.txt" "$RUNNER_TEMP/published.json" "$FORCE"
+
+  publish:
+    name: Publish on GitHub Pages
+    needs: check
+    if: needs.check.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      KEY: ${{ needs.check.outputs.key }}
+      SAME: ${{ needs.check.outputs.same }}
+      SHA: ${{ needs.check.outputs.sha256 }}
+      ETAG: ${{ needs.check.outputs.etag }}
+      LAST_MODIFIED: ${{ needs.check.outputs.last_modified }}
+      BYTES: ${{ needs.check.outputs.bytes }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Take this version from the cache
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/rm/${{ env.FILE }}
+          key: ${{ needs.check.outputs.key }}
+
+      - name: Fetch the file (one GET per version)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/rm"
+          f="$RUNNER_TEMP/rm/$FILE"
+          if [ "$SAME" = true ] && curl -fsSL --max-time 1800 -o "$f" "$SITE/$FILE" \
+             && python3 .github/scripts/publish.py same "$f" "$SHA" "$BYTES"; then
+            echo 'same version as the published copy: taken from there'
+          else
+            echo "== GET $BASE/$FILE"
+            curl -fSL --retry 2 --max-time 2400 -A "$UA" -o "$f" "$BASE/$FILE"
+          fi
+          ls -l "$f"
+
+      - name: Check the file and write manifest.json
+        run: |
+          set -euo pipefail
+          mkdir -p site
+          python3 .github/scripts/publish.py manifest "$RUNNER_TEMP/rm/$FILE" site/manifest.json
+
+      - name: Keep this version in the cache
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/rm/${{ env.FILE }}
+          key: ${{ needs.check.outputs.key }}
+
+      - name: Put the site together
+        run: |
+          set -euo pipefail
+          mv "$RUNNER_TEMP/rm/$FILE" site/
+          cp index.html LICENSE.txt site/
+          ls -l site
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+      - name: Deploy
+        id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
