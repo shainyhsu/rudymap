@@ -1,7 +1,8 @@
 # Publishes an unmodified copy of the Rudy Map (魯地圖) vector file on GitHub Pages for 步程試算
 # (shainyhsu/class-hiking-calculator), whose "下載離線地圖" reads only the tiles around a route from it.
 # Follows the Rudy Map terms for apps: the file comes only from https://rudymap.tw, the User-Agent names the
-# tool, HEAD checks for a new version and each version is fetched with one GET. The file is kept in the Actions
+# tool, HEAD checks for a new version (told by its size: the official mirrors give one file different ETags and
+# dates) and each version is fetched with one GET. The file is kept in the Actions
 # cache before the deploy, so a failed deploy or a republish of the same version does not fetch it again; if the
 # cache has expired, a republish takes the published copy (checked against its SHA-256).
 name: Publish the Rudy Map file
